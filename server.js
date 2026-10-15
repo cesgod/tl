@@ -23,7 +23,10 @@ const CONFIG_FILE = path.join(ROOT, 'config.json');
 
 const config = JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf8'));
 const PORT = Number(process.env.PORT) || config.port || 3000;
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || config.adminPassword;
+// Se recortan espacios y saltos de línea que suelen colarse al pegar el valor en el hosting
+const ENV_PASSWORD = String(process.env.ADMIN_PASSWORD || '').trim();
+const ADMIN_PASSWORD = ENV_PASSWORD || String(config.adminPassword || '').trim();
+const PASSWORD_SOURCE = ENV_PASSWORD ? 'env' : 'config';
 const PLACEHOLDER_PASSWORD = 'cambiar-esta-clave';
 const IS_PROD = process.env.NODE_ENV === 'production';
 const TRUST_PROXY = process.env.TRUST_PROXY === '1' || process.env.TRUST_PROXY === 'true';
@@ -188,7 +191,10 @@ async function api(req, res, url) {
   const m = req.method;
 
   if (m === 'GET' && p === '/api/config') return send(res, 200, publicConfig());
-  if (m === 'GET' && p === '/api/health') return send(res, 200, { ok: true });
+  // Diagnóstico sin datos sensibles: de dónde sale la contraseña y si el panel está activo
+  if (m === 'GET' && p === '/api/health') {
+    return send(res, 200, { ok: true, admin: ADMIN_ENABLED ? 'enabled' : 'disabled', passwordSource: PASSWORD_SOURCE, production: IS_PROD });
+  }
 
   if (m === 'GET' && p === '/api/options') {
     const L = engine.labels;
@@ -245,7 +251,7 @@ async function api(req, res, url) {
     if (!ADMIN_ENABLED) return send(res, 503, { error: 'Panel deshabilitado: configurá la variable ADMIN_PASSWORD en el hosting.' });
     if (rateLimited(req, 'login', 8, 15 * 60 * 1000)) return send(res, 429, { error: 'Demasiados intentos. Esperá unos minutos.' });
     const body = await readBody(req);
-    if (typeof body.password !== 'string' || !checkPassword(body.password)) return send(res, 401, { error: 'Contraseña incorrecta' });
+    if (typeof body.password !== 'string' || !checkPassword(body.password.trim())) return send(res, 401, { error: 'Contraseña incorrecta' });
     const token = crypto.randomBytes(24).toString('hex');
     sessions.set(token, Date.now() + SESSION_MS);
     return send(res, 200, { ok: true }, { 'Set-Cookie': sessionCookie(req, token, SESSION_MS / 1000) });
@@ -328,6 +334,7 @@ server.listen(PORT, () => {
   console.log(`Taís Löwe · servidor en http://localhost:${PORT}`);
   console.log(`  Landing: /   Portal: /portal   Admin: /admin`);
   console.log(`  Datos en: ${DB_FILE}`);
+  console.log(`  Contraseña del panel tomada de: ${PASSWORD_SOURCE === 'env' ? 'variable ADMIN_PASSWORD' : 'config.json'}`);
   if (!ADMIN_ENABLED) console.log('  ⚠ Panel deshabilitado: definí ADMIN_PASSWORD (en producción no se acepta la contraseña de ejemplo)');
   else if (ADMIN_PASSWORD === PLACEHOLDER_PASSWORD) console.log('  ⚠ Cambiá la contraseña de admin en config.json o con ADMIN_PASSWORD');
 });
