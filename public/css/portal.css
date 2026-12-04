@@ -121,3 +121,21 @@ body.portal { background: var(--crema); }
   .done-card { border-radius: 160px 160px 20px 20px; padding-top: 80px; }
   .p-actions .btn { padding: 14px 18px; }
 }
+
+/* Modalidad, campos "Otros" y alimentos escritos */
+.measure-note { margin-top: 18px; background: var(--papel); border: 1px solid var(--line); border-left: 3px solid var(--dorado); border-radius: 12px; padding: 14px 18px; font-size: 15px; color: var(--muted); animation: stepIn .4s var(--ease); }
+.measure-note strong { color: var(--verde); font-weight: 500; }
+.other-field { margin-top: 12px; max-width: 520px; animation: stepIn .35s var(--ease); }
+.tag-input { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; background: #fffdf7; border: 1px solid var(--line); border-radius: 16px; padding: 8px 10px; margin: 6px 0 10px; transition: border-color .2s, box-shadow .2s; }
+.tag-input:focus-within { border-color: var(--dorado); box-shadow: 0 0 0 3px rgba(201, 162, 75, .22); }
+.tag-input .chips { gap: 6px; }
+.tag-input input { flex: 1; min-width: 200px; border: 0; background: none; padding: 8px 6px; font-size: 15px; font-weight: 300; }
+.tag-input input:focus { outline: none; }
+.tag { display: inline-flex; align-items: center; gap: 6px; padding: 6px 8px 6px 14px; border-radius: 999px; background: #f3e2d9; color: #7a3a26; font-size: 13px; animation: stepIn .3s var(--ease); }
+.tag.known { background: var(--champan); color: var(--verde); }
+.tag button { border: 0; background: rgba(0, 0, 0, .06); width: 22px; height: 22px; border-radius: 50%; cursor: pointer; color: inherit; font-size: 14px; line-height: 1; }
+.tag button:hover { background: rgba(0, 0, 0, .14); }
+.chip.flash span { animation: flash 1s var(--ease); }
+@keyframes flash { 0%, 100% { box-shadow: none; } 30% { box-shadow: 0 0 0 4px rgba(201, 162, 75, .45); } }
+.link-btn { display: block; margin: 16px auto 0; background: none; border: 0; color: var(--salvia); font-size: 14px; text-decoration: underline; cursor: pointer; }
+.link-btn:hover { color: var(--verde); }

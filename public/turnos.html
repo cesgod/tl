@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reservá tu turno · Taís Löwe</title>
+<meta name="description" content="Reservá tu consulta con Taís Löwe, nutricionista: presencial en el consultorio u online por Google Meet.">
+<meta name="theme-color" content="#1F3D2E">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/styles.css">
+<link rel="stylesheet" href="/css/portal.css">
+<link rel="stylesheet" href="/css/booking.css">
+</head>
+<body class="portal">
+
+<header class="p-top">
+  <div class="wrap p-top-in">
+    <a href="/" class="logo h" aria-label="Volver al inicio"><span class="name">taís l<span class="o">ö</span>we</span><span class="desc">NUTRICIONISTA</span></a>
+    <a href="/" class="p-exit">← Volver al sitio</a>
+  </div>
+  <div class="p-progress" aria-hidden="true"><div id="progressBar"></div></div>
+</header>
+
+<main class="wrap bk-main">
+  <section class="bk-head" id="bkHead">
+    <p class="step-k">Agenda</p>
+    <h1>Reservá tu <em class="serif gold">turno</em></h1>
+    <p class="lead">Elegí el tipo de consulta, si preferís venir al consultorio o hacerla online por Google Meet, y el horario que te quede mejor. Te confirmo por WhatsApp.</p>
+    <div class="bk-linked" id="linkedNote" hidden>
+      <strong>Tu plan <span id="linkedCode"></span> queda asociado a este turno.</strong>
+      <span>Así llego a la consulta con todo tu cálculo preparado.</span>
+    </div>
+  </section>
+
+  <ol class="bk-steps" id="bkSteps" aria-label="Pasos de la reserva">
+    <li data-i="0" class="current">Consulta</li>
+    <li data-i="1">Día y horario</li>
+    <li data-i="2">Tus datos</li>
+  </ol>
+
+  <!-- Paso 1 -->
+  <section class="bk-step" data-step="0">
+    <div class="field">
+      <span class="label">Tipo de consulta</span>
+      <div class="cards-choice" id="typeCards"></div>
+    </div>
+    <div class="field mt">
+      <span class="label">Modalidad</span>
+      <div class="cards-choice" id="modeCards">
+        <label class="choice"><input type="radio" name="mode" value="presencial">
+          <span class="box">
+            <svg class="ico" viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M17 31s10-9.2 10-17a10 10 0 1 0-20 0c0 7.8 10 17 10 17Z"/><circle cx="17" cy="14" r="3.6"/></svg>
+            <strong>Presencial</strong><small id="addrLine">En el consultorio. Ahí tomamos tus medidas.</small>
+          </span></label>
+        <label class="choice"><input type="radio" name="mode" value="online">
+          <span class="box">
+            <svg class="ico" viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="9" width="20" height="16" rx="3"/><path d="m23 15 8-4.5v13L23 19"/></svg>
+            <strong>Online · Google Meet</strong><small>Videollamada desde donde estés. Te envío el enlace de Meet al confirmar el turno.</small>
+          </span></label>
+      </div>
+    </div>
+    <div class="p-actions">
+      <a class="btn btn-ghost" id="waAlt" href="#" target="_blank" rel="noopener">Prefiero coordinar por WhatsApp</a>
+      <button type="button" class="btn btn-primary" data-next>Elegir horario <span class="arrow">→</span></button>
+    </div>
+  </section>
+
+  <!-- Paso 2 -->
+  <section class="bk-step" data-step="1" hidden>
+    <div class="bk-cal-wrap">
+      <div class="bk-cal">
+        <div class="bk-cal-head">
+          <button type="button" class="bk-nav" id="prevMonth" aria-label="Mes anterior">‹</button>
+          <strong id="monthLabel"></strong>
+          <button type="button" class="bk-nav" id="nextMonth" aria-label="Mes siguiente">›</button>
+        </div>
+        <div class="bk-dow"><span>Lu</span><span>Ma</span><span>Mi</span><span>Ju</span><span>Vi</span><span>Sá</span><span>Do</span></div>
+        <div class="bk-grid" id="calGrid" role="grid"></div>
+        <p class="bk-tz" id="tzNote"></p>
+      </div>
+      <div class="bk-slots">
+        <h3 id="slotTitle">Elegí un día</h3>
+        <p class="hint" id="slotHint">Los días con punto dorado tienen horarios libres.</p>
+        <div class="chips" id="slotChips"></div>
+      </div>
+    </div>
+    <div class="p-actions">
+      <button type="button" class="btn btn-ghost" data-prev>← Atrás</button>
+      <button type="button" class="btn btn-primary" data-next>Continuar <span class="arrow">→</span></button>
+    </div>
+  </section>
+
+  <!-- Paso 3 -->
+  <section class="bk-step" data-step="2" hidden>
+    <div class="bk-summary" id="pickSummary"></div>
+    <form id="bkForm" novalidate>
+      <div class="grid-2">
+        <div class="field"><label for="bName">Nombre y apellido</label><input class="input" id="bName" autocomplete="name" maxlength="80" required></div>
+        <div class="field"><label for="bPhone">WhatsApp</label><input class="input" id="bPhone" type="tel" autocomplete="tel" maxlength="40" placeholder="+54 9 11 …" required></div>
+      </div>
+      <div class="field mt"><label for="bEmail">Email <span class="opt" id="emailOpt">(opcional)</span></label><input class="input" id="bEmail" type="email" autocomplete="email" maxlength="120"></div>
+      <div class="field mt" id="payWrap">
+        <span class="label">¿Cómo preferís pagar?</span>
+        <div class="chips" id="payChips"></div>
+        <p class="hint" id="payNote"></p>
+      </div>
+      <div class="field mt"><label for="bNotes">¿Algo que quieras contarme? <span class="opt">(opcional)</span></label><textarea class="input" id="bNotes" rows="3" maxlength="500"></textarea></div>
+      <div class="hp" aria-hidden="true"><label>Sitio web <input id="bWebsite" tabindex="-1" autocomplete="off"></label></div>
+      <div class="p-actions">
+        <button type="button" class="btn btn-ghost" data-prev>← Atrás</button>
+        <button type="submit" class="btn btn-primary" id="bkSubmit">Reservar turno <span class="arrow">→</span></button>
+      </div>
+    </form>
+  </section>
+
+  <!-- Confirmación -->
+  <section class="bk-done" id="bkDone" hidden>
+    <div class="done-card">
+      <div class="done-head"><span class="eyebrow">Turno solicitado</span><span class="code" id="dId"></span></div>
+      <h2>¡Listo, <span id="dName"></span>!</h2>
+      <p class="lead">Tu turno quedó reservado y pendiente de confirmación. Te escribo por WhatsApp para confirmarlo<span id="dMeet"></span>.</p>
+      <dl class="bk-dl" id="dList"></dl>
+      <p class="hint" id="dPayNote"></p>
+      <div class="done-ctas">
+        <a class="btn btn-primary" id="dWa" href="#" target="_blank" rel="noopener">Avisar por WhatsApp</a>
+        <a class="btn btn-ghost" id="dGcal" href="#" target="_blank" rel="noopener">Agregar a Google Calendar</a>
+        <a class="btn btn-ghost" id="dIcs" href="#">Descargar .ics</a>
+      </div>
+      <a class="link-btn" href="/">Volver al sitio</a>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="/js/common.js"></script>
+<script src="/js/booking.js"></script>
+</body>
+</html>

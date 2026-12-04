@@ -16,22 +16,22 @@ const SERVICES = [
   {
     title: 'Consulta nutricional', text: 'Una primera consulta completa para conocerte, evaluar tu estado nutricional y definir objetivos realistas.',
     list: ['Historia clínica y alimentaria', 'Medidas antropométricas', 'Análisis de hábitos y rutina', 'Objetivos a corto y largo plazo'],
-    mode: 'Presencial u online', time: '60 minutos',
+    mode: 'Presencial u online por Google Meet', time: '60 minutos',
   },
   {
     title: 'Plan alimentario personalizado', text: 'Un plan semanal pensado para tu objetivo, tus gustos, tus horarios y tu presupuesto. Con porciones claras y opciones de reemplazo.',
     list: ['Calorías y macros a medida', 'Menú de 7 días', 'Lista de compras', 'Recetas simples'],
-    mode: 'Se entrega en consulta', time: 'Ajustes cada 3–4 semanas',
+    mode: 'Se entrega en consulta, con lista de compras', time: 'Ajustes cada 3–4 semanas',
   },
   {
     title: 'Nutrición deportiva', text: 'Alimentación para rendir y recuperarte mejor, alineada a tu entrenamiento: fuerza, running, deportes de equipo o funcional.',
     list: ['Periodización según entrenamiento', 'Pre y post entrenamiento', 'Hidratación', 'Suplementación basada en evidencia'],
-    mode: 'Presencial u online', time: '60 minutos',
+    mode: 'Presencial u online por Google Meet', time: '60 minutos',
   },
   {
     title: 'Seguimiento', text: 'Controles periódicos para medir la evolución, resolver dudas y ajustar el plan a lo que va pasando en tu vida.',
     list: ['Control de medidas', 'Ajuste del plan', 'Consultas por mensaje', 'Educación alimentaria'],
-    mode: 'Presencial u online', time: '30–40 minutos',
+    mode: 'Presencial u online por Google Meet', time: '30–40 minutos',
   },
 ];
 function showService(i) {
@@ -139,3 +139,13 @@ $('#turnoForm').addEventListener('submit', async (e) => {
   const text = `Hola Taís, soy ${name.value.trim()}. Quisiera agendar un turno (${reason}, modalidad ${mode}).${msg ? '\n' + msg : ''}`;
   window.open(waLink(text), '_blank', 'noopener');
 });
+
+// ---- Medios de pago (configurables desde el panel) y WhatsApp flotante
+api('/api/booking-info').then((info) => {
+  if (!info.payments || !info.payments.length) return;
+  $('#payList').innerHTML = info.payments.map((p) => `<li>${escapeHtml(p.label)}</li>`).join('');
+  $('#payMethods').hidden = false;
+  const names = info.payments.map((p) => p.label.replace(/\s*\(.*\)$/, '').toLowerCase());
+  $('#faqPays').textContent = names.length > 1 ? names.slice(0, -1).join(', ') + ' y ' + names.slice(-1) : names[0];
+}).catch(() => {});
+initWaFab();

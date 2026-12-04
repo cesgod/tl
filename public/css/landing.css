@@ -201,7 +201,28 @@
 .contact-list li { display: grid; grid-template-columns: 130px 1fr; gap: 12px; border-bottom: 1px solid rgba(232, 213, 163, .2); padding-bottom: 14px; align-items: baseline; }
 .contact-list .label { color: var(--champan); font-size: 11px; }
 .contact-list a, .contact-list span:not(.label) { font-family: var(--serif); font-size: 22px; text-decoration: none; overflow-wrap: anywhere; }
-.turno-form { background: var(--crema); color: var(--tinta); border-radius: 160px 160px var(--radius) var(--radius); padding: 90px 36px 36px; display: grid; gap: 22px; }
+.turno-side { display: grid; gap: 18px; }
+.book-card { background: var(--crema); color: var(--tinta); border-radius: 160px 160px var(--radius) var(--radius); padding: 90px 36px 32px; text-align: center; }
+.book-card h3 { color: var(--verde); margin: 10px 0 8px; }
+.book-card > p { margin: 0 0 22px; color: var(--muted); }
+.book-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.book-mode { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 20px 14px; border: 1px solid var(--line); border-radius: 18px; background: #fffdf7; text-decoration: none; color: var(--verde); transition: all .3s var(--ease); }
+.book-mode svg { width: 32px; height: 32px; color: var(--dorado); margin-bottom: 6px; }
+.book-mode strong { font-family: var(--serif); font-size: 22px; font-weight: 600; }
+.book-mode small { color: var(--muted); font-size: 13px; }
+.book-mode:hover { background: var(--verde); color: var(--crema); border-color: var(--verde); transform: translateY(-3px); }
+.book-mode:hover small { color: var(--champan); }
+.pay-methods { margin-top: 22px; border-top: 1px solid var(--line); padding-top: 16px; }
+.pay-methods ul { list-style: none; padding: 0; margin: 10px 0 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.pay-methods li { font-size: 13px; padding: 6px 14px; border-radius: 999px; background: var(--champan); color: var(--verde); }
+.turno-form { background: rgba(245, 239, 224, .08); border: 1px solid rgba(232, 213, 163, .25); color: var(--crema); border-radius: var(--radius); padding: 26px; display: grid; gap: 18px; }
+.turno-form .field > label, .turno-form .label { color: var(--champan); }
+.turno-form .chip span { background: transparent; color: var(--crema); border-color: rgba(232, 213, 163, .35); }
+.turno-form .chip input:checked + span { background: var(--dorado); color: var(--verde); border-color: var(--dorado); }
+.turno-form .input { background: rgba(255, 255, 255, .95); color: var(--tinta); }
+.turno-form .btn-primary { background: var(--dorado); color: var(--verde); }
+.tf-title { margin: 0; font-size: 15px; color: var(--champan); }
+.tf-title strong { display: block; font-family: var(--serif); font-size: 24px; color: var(--crema); font-weight: 600; }
 .turno-form .btn { justify-self: start; }
-@media (max-width: 920px) { .turnos-grid { grid-template-columns: 1fr; } .turno-form { padding: 70px 22px 26px; border-radius: 120px 120px 20px 20px; } }
+@media (max-width: 920px) { .turnos-grid { grid-template-columns: 1fr; } .book-card { padding: 70px 22px 26px; border-radius: 120px 120px 20px 20px; } }
 @media (max-width: 520px) { .contact-list li { grid-template-columns: 1fr; gap: 2px; } }

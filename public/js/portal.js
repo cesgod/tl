@@ -27,7 +27,7 @@
     intenso: 'Resultados más rápidos con mayor exigencia.',
   };
   const STRESS = ['', 'Muy bajo', 'Bajo', 'Moderado', 'Alto', 'Muy alto'];
-  const ROLE_GROUP = { protein: 'Proteínas', bprotein: 'Desayunos y lácteos', carb: 'Cereales y tubérculos', bcarb: 'Panificados', fat: 'Grasas', veg: 'Verduras', fruit: 'Frutas' };
+  const ROLE_GROUP = { protein: 'Proteínas', bprotein: 'Lácteos', carb: 'Cereales y tubérculos', bcarb: 'Panificados', fat: 'Grasas', veg: 'Verduras', fruit: 'Frutas' };
 
   try {
     OPT = await api('/api/options');
@@ -50,8 +50,10 @@
     <label class="chip"><input type="${type}" name="${name}" value="${o.id}" ${checkedFirst && i === 0 ? 'checked' : ''}><span>${escapeHtml(o.label)}</span></label>`).join('');
   $('#stepsChips').innerHTML = chipList(OPT.steps, 'steps', 'radio', true);
   $('#dietChips').innerHTML = chipList(OPT.diets, 'diet', 'radio', true);
-  $('#allergyChips').innerHTML = chipList(OPT.allergens, 'allergies', 'checkbox');
+  $('#allergyChips').innerHTML = chipList(OPT.allergens, 'allergies', 'checkbox') +
+    '<label class="chip"><input type="checkbox" name="allergyOtherToggle" value="otros"><span>Otros</span></label>';
   $('#condChips').innerHTML = chipList(OPT.conditions, 'conditions', 'checkbox') +
+    '<label class="chip"><input type="checkbox" name="condOtherToggle" value="otra"><span>Otra</span></label>' +
     '<label class="chip"><input type="checkbox" name="noCond" value="none"><span>Ninguna</span></label>';
 
   const foodGroups = (name, cls) => {
@@ -72,11 +74,84 @@
       const twin = form.querySelector(`input[name=${other}][value="${t.value}"]`);
       if (twin) { twin.checked = false; twin.closest('.chip').classList.toggle('disabled', t.checked); }
     }
-    if (t.name === 'noCond' && t.checked) $$('input[name=conditions]').forEach((c) => (c.checked = false));
-    if (t.name === 'conditions' && t.checked) $('input[name=noCond]').checked = false;
+    if (t.name === 'noCond' && t.checked) {
+      $$('input[name=conditions], input[name=condOtherToggle]').forEach((c) => (c.checked = false));
+      syncOthers();
+    }
+    if ((t.name === 'conditions' || t.name === 'condOtherToggle') && t.checked) $('input[name=noCond]').checked = false;
+    if (t.name === 'allergyOtherToggle' || t.name === 'condOtherToggle') {
+      syncOthers();
+      if (t.checked) $(t.name === 'allergyOtherToggle' ? '#allergiesOther' : '#conditionsOther').focus();
+    }
+    if (t.name === 'modality') syncModality();
     if (t.name === 'pace') $('#paceHint').textContent = PACE_HINT[t.value];
     saveDraft();
   });
+
+  // ---------- Campos "Otros"
+  function syncOthers() {
+    $('#allergiesOtherWrap').hidden = !$('input[name=allergyOtherToggle]').checked;
+    $('#conditionsOtherWrap').hidden = !$('input[name=condOtherToggle]').checked;
+  }
+
+  // ---------- Modalidad: en presencial las medidas son opcionales
+  const isPresencial = () => (checked('modality')[0] || 'online') === 'presencial';
+  function syncModality() {
+    const pres = isPresencial();
+    $('#measureNote').hidden = !pres;
+    $$('.meas-opt').forEach((el) => (el.hidden = !pres));
+    ['#weight', '#height'].forEach((sel) => { $(sel).required = !pres; $(sel).classList.remove('invalid'); });
+  }
+
+  // ---------- Alimentos que no le gustan, escritos
+  const normTxt = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9ñ ]/g, ' ').replace(/\s+/g, ' ').trim();
+  const sing = (w) => (w.length > 4 && w.endsWith('es') ? w.slice(0, -2) : w.length > 3 && w.endsWith('s') ? w.slice(0, -1) : w);
+  const stem = (s) => normTxt(s).split(' ').map(sing).join(' ');
+  let customDislikes = [];
+  function findFood(text) {
+    const q = stem(text);
+    if (q.length < 3) return null;
+    return OPT.foods.find((f) => { const n = stem(f.name); return n === q || n.split(' ')[0] === q || (' ' + n + ' ').includes(' ' + q + ' '); }) || null;
+  }
+  function renderCustom() {
+    $('#customDislikes').innerHTML = customDislikes.map((t, i) =>
+      `<span class="tag"><span>${escapeHtml(t)}</span><button type="button" data-i="${i}" aria-label="Quitar ${escapeHtml(t)}">×</button></span>`).join('');
+  }
+  function addDislikeText(raw) {
+    raw.split(/[,;]+/).map((x) => x.trim()).filter(Boolean).forEach((txt) => {
+      const food = findFood(txt);
+      if (food) {
+        const cb = form.querySelector(`input[name=dislikes][value="${food.id}"]`);
+        if (cb && !cb.checked) { cb.checked = true; cb.dispatchEvent(new Event('change', { bubbles: true })); }
+        const chip = cb && cb.closest('.chip');
+        if (chip) { chip.classList.remove('flash'); void chip.offsetWidth; chip.classList.add('flash'); }
+        toast(`Marqué “${food.name}” en la lista`);
+      } else if (!customDislikes.some((c) => normTxt(c) === normTxt(txt))) {
+        customDislikes.push(txt.slice(0, 40));
+      }
+    });
+    renderCustom();
+    saveDraft();
+  }
+  const dislikeInput = $('#dislikeInput');
+  dislikeInput.addEventListener('keydown', (e) => {
+    if ((e.key === 'Enter' || e.key === ',') && dislikeInput.value.trim()) {
+      e.preventDefault();
+      addDislikeText(dislikeInput.value);
+      dislikeInput.value = '';
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+    } else if (e.key === 'Backspace' && !dislikeInput.value && customDislikes.length) {
+      customDislikes.pop(); renderCustom(); saveDraft();
+    }
+  });
+  dislikeInput.addEventListener('blur', () => { if (dislikeInput.value.trim()) { addDislikeText(dislikeInput.value); dislikeInput.value = ''; } });
+  $('#customDislikes').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-i]');
+    if (!b) return;
+    customDislikes.splice(+b.dataset.i, 1); renderCustom(); saveDraft(); dislikeInput.focus();
+  });
+  $('#dislikeTagBox').addEventListener('click', (e) => { if (e.target.id === 'dislikeTagBox') dislikeInput.focus(); });
 
   // ---------- Entrenamientos dinámicos
   function addTraining(t = {}) {
@@ -125,6 +200,7 @@
       consent: $('#consent').checked,
       personal: {
         name: val('#name'), email: val('#email'), phone: val('#phone'),
+        modality: checked('modality')[0] || 'online',
         sex: checked('sex')[0] || '', age: val('#age'), weight: val('#weight'), height: val('#height'), waist: val('#waist'),
       },
       goal: { type: checked('goal')[0], pace: checked('pace')[0], targetWeight: val('#targetWeight'), motivation: val('#motivation') },
@@ -134,10 +210,16 @@
         trainTime: checked('trainTime')[0] || null, sleep: sleep.value, stress: stress.value,
       },
       food: {
-        diet: checked('diet')[0], allergies: checked('allergies'), dislikes: checked('dislikes'), favorites: checked('favorites'),
+        diet: checked('diet')[0], allergies: checked('allergies'),
+        allergiesOther: $('input[name=allergyOtherToggle]').checked ? val('#allergiesOther') : '',
+        dislikes: checked('dislikes'), dislikesText: customDislikes.join(', '), favorites: checked('favorites'),
         meals: checked('meals')[0], cooking: checked('cooking')[0],
       },
-      health: { conditions: checked('conditions'), medication: val('#medication'), notes: val('#notes') },
+      health: {
+        conditions: checked('conditions'),
+        conditionsOther: $('input[name=condOtherToggle]').checked ? val('#conditionsOther') : '',
+        medication: val('#medication'), notes: val('#notes'),
+      },
     };
   }
 
@@ -154,13 +236,16 @@
     const setChecks = (name, arr) => (arr || []).forEach((v) => setRadio(name, v));
     const setVal = (sel, v) => { if (v != null && $(sel)) $(sel).value = v; };
     setRadio('goal', d.goal.type); setRadio('pace', d.goal.pace); setVal('#targetWeight', d.goal.targetWeight); setVal('#motivation', d.goal.motivation);
-    setRadio('sex', d.personal.sex); ['age', 'weight', 'height', 'waist', 'name', 'email', 'phone'].forEach((k) => setVal('#' + k, d.personal[k]));
+    setRadio('modality', d.personal.modality || 'online'); setRadio('sex', d.personal.sex); ['age', 'weight', 'height', 'waist', 'name', 'email', 'phone'].forEach((k) => setVal('#' + k, d.personal[k]));
     setRadio('occupation', d.movement.occupation); setRadio('steps', d.movement.steps); setRadio('trainTime', d.movement.trainTime);
     (d.movement.trainings || []).forEach(addTraining);
     setVal('#sleep', d.movement.sleep); setVal('#stress', d.movement.stress);
-    setRadio('diet', d.food.diet); setChecks('allergies', d.food.allergies); setChecks('dislikes', d.food.dislikes); setChecks('favorites', d.food.favorites);
+    setRadio('diet', d.food.diet); setChecks('allergies', d.food.allergies);
+    if (d.food.allergiesOther) { setRadio('allergyOtherToggle', 'otros'); setVal('#allergiesOther', d.food.allergiesOther); }
+    customDislikes = (d.food.dislikesText || '').split(',').map((x) => x.trim()).filter(Boolean); renderCustom(); setChecks('dislikes', d.food.dislikes); setChecks('favorites', d.food.favorites);
     setRadio('meals', d.food.meals); setRadio('cooking', d.food.cooking);
-    setChecks('conditions', d.health.conditions); setVal('#medication', d.health.medication); setVal('#notes', d.health.notes);
+    setChecks('conditions', d.health.conditions);
+    if (d.health.conditionsOther) { setRadio('condOtherToggle', 'otra'); setVal('#conditionsOther', d.health.conditionsOther); } setVal('#medication', d.health.medication); setVal('#notes', d.health.notes);
     $$('input[name=dislikes]:checked').forEach((i) => { const f = form.querySelector(`input[name=favorites][value="${i.value}"]`); if (f) f.closest('.chip').classList.add('disabled'); });
     $$('input[name=favorites]:checked').forEach((i) => { const f = form.querySelector(`input[name=dislikes][value="${i.value}"]`); if (f) f.closest('.chip').classList.add('disabled'); });
     $('#paceHint').textContent = PACE_HINT[d.goal.pace] || PACE_HINT.moderado;
@@ -181,8 +266,10 @@
       if (!checked('sex').length) { toast('Elegí el sexo biológico para el cálculo'); $('#sex input').focus(); return false; }
       const age = $('#age'), w = $('#weight'), h = $('#height'), waist = $('#waist');
       if (!(+age.value >= 14 && +age.value <= 99)) return markInvalid(age, 'Ingresá una edad entre 14 y 99 años');
-      if (!(+w.value >= 30 && +w.value <= 300)) return markInvalid(w, 'Ingresá tu peso en kg (30–300)');
-      if (!(+h.value >= 120 && +h.value <= 230)) return markInvalid(h, 'Ingresá tu altura en cm (120–230)');
+      const optional = isPresencial();
+      if (!(optional && !w.value) && !(+w.value >= 30 && +w.value <= 300)) return markInvalid(w, 'Ingresá tu peso en kg (30–300)');
+      if (!(optional && !h.value) && !(+h.value >= 120 && +h.value <= 230)) return markInvalid(h, 'Ingresá tu altura en cm (120–230)');
+      if (optional && Boolean(w.value) !== Boolean(h.value)) return markInvalid(w.value ? h : w, 'Completá peso y altura juntos, o dejá ambos vacíos');
       if (waist.value && !(+waist.value >= 40 && +waist.value <= 200)) return markInvalid(waist, 'La cintura debe estar entre 40 y 200 cm');
     }
     if (i === 0) {
@@ -268,6 +355,19 @@
     $('#progressBar').style.width = '100%';
     $('#doneCode').textContent = r.code;
     $('#doneName').textContent = r.name;
+    if (r.pending) {
+      $('#doneTitle').textContent = 'Tus datos quedaron registrados.';
+      $('#doneLead').textContent = 'Tengo tus objetivos, tu rutina y tus preferencias. Como elegiste la consulta presencial, te tomo las medidas en el consultorio y ahí termino tu plan.';
+      $('#lockedText').textContent = 'Reservá tu turno presencial: con tus medidas completo el cálculo y te entrego el plan.';
+    }
+    // Datos para precargar la reserva de turno
+    try {
+      sessionStorage.setItem('tl_booking_prefill', JSON.stringify({
+        plan: r.code, token: r.token, name: payload.personal.name, email: payload.personal.email,
+        phone: payload.personal.phone, mode: payload.personal.modality,
+      }));
+    } catch {}
+    $('#bookBtn').href = `/turnos?tipo=plan&modo=${encodeURIComponent(payload.personal.modality)}`;
     $('#done').hidden = false;
     window.scrollTo({ top: 0, behavior: 'smooth' });
 
@@ -291,6 +391,9 @@
 
   // ---------- Inicio
   restoreDraft();
+  initWaFab('Hola Taís, estoy armando mi plan en el portal y tengo una consulta.');
+  syncOthers();
+  syncModality();
   syncTrainTime();
   syncSliders();
   updateFigure();

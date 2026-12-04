@@ -30,7 +30,7 @@
 <div class="app" id="app" hidden>
   <header class="a-top">
     <div class="wrap a-top-in">
-      <div class="a-brand"><div class="mono">tl</div><div><strong>Panel de planes</strong><span>Lic. Taís Löwe</span></div></div>
+      <div class="a-brand"><div class="mono">tl</div><div><strong>Panel</strong><span>Lic. Taís Löwe</span></div></div>
       <div class="a-top-actions">
         <a class="btn btn-ghost btn-sm" href="/api/admin/export.csv">Exportar CSV</a>
         <button class="btn btn-sm btn-primary" id="logout">Salir</button>
@@ -43,6 +43,14 @@
       <p class="eyebrow">Resumen</p>
       <h1 id="hello">Hola, Taís.</h1>
     </div>
+
+    <nav class="a-tabs" role="tablist" aria-label="Secciones">
+      <button type="button" role="tab" data-tab="planes" aria-selected="true">Planes</button>
+      <button type="button" role="tab" data-tab="agenda" aria-selected="false">Agenda <span class="tab-badge" id="agendaBadge" hidden></span></button>
+      <button type="button" role="tab" data-tab="config" aria-selected="false">Configuración</button>
+    </nav>
+
+    <div class="tab-pane" data-pane="planes">
 
     <section class="kpis" id="kpis" aria-label="Indicadores"></section>
 
@@ -74,6 +82,61 @@
         <p class="empty" id="empty" hidden>Todavía no hay planes. Cuando alguien complete el portal, va a aparecer acá.</p>
       </div>
     </section>
+    </div>
+
+    <!-- AGENDA -->
+    <div class="tab-pane" data-pane="agenda" hidden>
+      <section class="kpis kpis-3" id="agKpis" aria-label="Indicadores de agenda"></section>
+      <section class="panel table-panel">
+        <div class="panel-h wrap-h">
+          <h3>Turnos <span class="count" id="agCount"></span></h3>
+          <div class="filters">
+            <div class="seg" id="agWhen" role="group" aria-label="Período">
+              <button type="button" data-when="next" class="on">Próximos</button>
+              <button type="button" data-when="past">Pasados</button>
+              <button type="button" data-when="all">Todos</button>
+            </div>
+            <select class="input" id="agStatus" aria-label="Filtrar por estado"><option value="">Todos los estados</option></select>
+            <button type="button" class="btn btn-primary btn-sm" id="agNew">+ Nuevo turno</button>
+          </div>
+        </div>
+        <div id="agList" class="ag-list"></div>
+      </section>
+    </div>
+
+    <!-- CONFIGURACIÓN -->
+    <div class="tab-pane" data-pane="config" hidden>
+      <form id="cfgForm" class="cfg" novalidate>
+        <section class="panel">
+          <div class="panel-h"><h3>Disponibilidad semanal</h3><span class="label">Horario de Argentina</span></div>
+          <p class="hint">Agregá franjas por día y elegí si sirven para consultas presenciales, online o ambas. Los turnos se ofrecen en bloques de la duración elegida.</p>
+          <div id="cfgWeek" class="cfg-week"></div>
+          <div class="grid-3 cfg-nums">
+            <div class="field"><label for="cfgSlot">Duración del turno</label><div class="unit-input"><input class="input" id="cfgSlot" type="number" min="15" max="180" step="5"><span>min</span></div></div>
+            <div class="field"><label for="cfgNotice">Anticipación mínima</label><div class="unit-input"><input class="input" id="cfgNotice" type="number" min="0" max="168"><span>horas</span></div></div>
+            <div class="field"><label for="cfgAhead">Reservas hasta</label><div class="unit-input"><input class="input" id="cfgAhead" type="number" min="1" max="180"><span>días</span></div></div>
+          </div>
+        </section>
+        <section class="panel">
+          <div class="panel-h"><h3>Días bloqueados</h3><span class="label">Vacaciones, feriados</span></div>
+          <div class="cfg-block-add"><input class="input" type="date" id="cfgBlockDate" aria-label="Fecha a bloquear"><button type="button" class="btn btn-ghost btn-sm" id="cfgBlockAdd">Bloquear día</button></div>
+          <div class="chips" id="cfgBlocked"></div>
+        </section>
+        <section class="panel">
+          <div class="panel-h"><h3>Consultas online</h3><span class="label">Google Meet</span></div>
+          <div class="field"><label for="cfgMeet">Enlace fijo de Meet <span class="opt">(opcional)</span></label><input class="input" id="cfgMeet" type="url" placeholder="https://meet.google.com/abc-defg-hij"></div>
+          <p class="hint">Si lo completás, se incluye en los mensajes de confirmación de todos los turnos online. Si no, creá cada reunión desde “Crear evento en Google Calendar” en el turno: al agregar la videollamada de Meet, Google le envía la invitación al paciente.</p>
+        </section>
+        <section class="panel">
+          <div class="panel-h"><h3>Pagos y valores</h3><span class="label">Se muestran en el sitio</span></div>
+          <div id="cfgPays" class="cfg-pays"></div>
+          <button type="button" class="btn btn-ghost btn-sm" id="cfgPayAdd">+ Agregar medio de pago</button>
+          <div class="field mt"><label for="cfgPayNote">Nota sobre el pago</label><input class="input" id="cfgPayNote" maxlength="300"></div>
+          <div class="grid-3 mt" id="cfgPrices"></div>
+        </section>
+        <div class="cfg-save"><button class="btn btn-primary" type="submit">Guardar configuración</button></div>
+      </form>
+    </div>
   </main>
 </div>
 
@@ -87,5 +150,6 @@
 <div class="toast" id="toast" role="status"></div>
 <script src="/js/common.js"></script>
 <script src="/js/admin.js"></script>
+<script src="/js/admin-agenda.js"></script>
 </body>
 </html>

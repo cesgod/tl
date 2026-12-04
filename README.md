@@ -49,6 +49,15 @@ npm start
 
 Los datos se guardan en `data/plans.json`. Hacé copias de seguridad de ese archivo.
 
+## Turnos, Meet y pagos
+
+- **Reserva online (`/turnos`)**: la persona elige tipo de consulta, modalidad (presencial u online por Google Meet), día y horario libre, y deja su WhatsApp. El turno queda *Pendiente de confirmar*. Si viene del portal, el turno se asocia a su plan.
+- **Agenda (panel → Agenda)**: turnos de hoy y de la semana, cambio de estado, mensaje de confirmación y recordatorio por WhatsApp listos para enviar, carga manual de turnos (incluye "Agendar seguimiento" desde un plan) y descarga `.ics`.
+- **Google Meet**: el sitio no crea reuniones solo (eso requeriría conectar la cuenta de Google). Hay dos opciones: un enlace fijo de Meet en Configuración, o el botón "Crear evento en Google Calendar" de cada turno, que abre el evento con el paciente como invitado; al agregar la videollamada de Meet, Google le envía la invitación.
+- **Pagos**: los medios de pago, la nota y los valores se editan en Configuración y se muestran en el sitio y en los mensajes. Son informativos: el cobro se coordina por WhatsApp.
+- **Consulta presencial sin medidas**: si la persona elige presencial, el peso y la altura son opcionales. Sin medidas, el plan queda como "Faltan medidas"; al cargarlas en el panel se calcula el plan completo.
+- **Compras y equivalencias**: cada plan incluye una lista de compras semanal (cantidad consumida y qué comprar: unidades, paquetes, peso en crudo) y tablas de equivalencias por grupo. Se ve en el panel y se descarga como "Lista de compras".
+
 ## Publicar en internet
 
 GitHub guarda el código, pero **no puede ejecutarlo**: GitHub Pages solo sirve páginas estáticas, y el portal y el panel necesitan un servidor Node.js. El repositorio está listo para conectarse a un hosting.
