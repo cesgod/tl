@@ -79,7 +79,7 @@
       ? (meetFor(a) ? `Es online por Google Meet, este es el enlace: ${meetFor(a)}` : 'Es online por Google Meet; te envío el enlace por acá antes de la consulta.')
       : `Te espero en el consultorio${BRAND && BRAND.address && !/^\[/.test(BRAND.address) ? ': ' + BRAND.address : ''}.`;
     const pays = SETTINGS ? SETTINGS.payments.filter((p) => p.enabled && (a.mode !== 'online' || p.id !== 'efectivo')).map((p) => p.label.replace(/\s*\(.*\)$/, '')) : [];
-    const list = pays.map((x) => (/^mercado pago/i.test(x) ? x : x.charAt(0).toLowerCase() + x.slice(1)));
+    const list = pays.map((x) => x.charAt(0).toLowerCase() + x.slice(1));
     const pay = list.length ? ` Podés abonar con ${list.length > 1 ? list.slice(0, -1).join(', ') + ' o ' + list[list.length - 1] : list[0]}.` : '';
     if (kind === 'reminder') return `Hola ${first}, te recuerdo tu turno de mañana con ${brandName()}: ${when}. ${where} ¡Nos vemos!`;
     return `Hola ${first}, soy ${brandName()}. Te confirmo tu turno (${a.typeLabel}) el ${when}. ${where}${pay} Si necesitás reprogramar, avisame por acá.`;

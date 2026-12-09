@@ -45,6 +45,8 @@ db.appointments = db.appointments || [];
 db.apptSeq = db.apptSeq || 0;
 db.settings = { ...schedule.defaultSettings(config.timezone), ...(db.settings || {}) };
 db.settings.timezone = config.timezone || db.settings.timezone;
+// Mercado Pago no opera en Paraguay: se quita también de configuraciones ya guardadas
+db.settings.payments = db.settings.payments.filter((x) => x.id !== 'mercadopago');
 
 function save() {
   const tmp = DB_FILE + '.tmp';
