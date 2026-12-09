@@ -18,7 +18,7 @@
 
   // ---------- Formato de fechas (las fechas son del consultorio, se muestran tal cual)
   const asDate = (d) => new Date(d + 'T12:00:00Z');
-  const fmt = (d, o) => new Intl.DateTimeFormat('es-AR', { timeZone: 'UTC', ...o }).format(asDate(d));
+  const fmt = (d, o) => new Intl.DateTimeFormat('es-PY', { timeZone: 'UTC', ...o }).format(asDate(d));
   const longDate = (d) => { const s = fmt(d, { weekday: 'long', day: 'numeric', month: 'long' }); return s[0].toUpperCase() + s.slice(1); };
 
   // ---------- Paso 1: tipo y modalidad
@@ -57,7 +57,7 @@
     state.byDate = Object.fromEntries(state.avail.days.map((d) => [d.date, d.slots]));
     if (!state.month) state.month = (state.avail.days[0] ? state.avail.days[0].date : state.avail.today).slice(0, 7);
     if (!state.date && state.avail.days[0]) state.date = state.avail.days[0].date;
-    $('#tzNote').textContent = 'Horarios de Argentina (hora del consultorio).';
+    $('#tzNote').textContent = 'Horarios de Paraguay (hora del consultorio).';
     renderCalendar();
     renderSlots();
   }

@@ -44,6 +44,7 @@ if (fs.existsSync(DB_FILE)) db = JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
 db.appointments = db.appointments || [];
 db.apptSeq = db.apptSeq || 0;
 db.settings = { ...schedule.defaultSettings(config.timezone), ...(db.settings || {}) };
+db.settings.timezone = config.timezone || db.settings.timezone;
 
 function save() {
   const tmp = DB_FILE + '.tmp';

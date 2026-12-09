@@ -10,9 +10,9 @@
   let PLANS = [];
   let refreshTimer;
 
-  const fmtDate = (iso, opts = { day: '2-digit', month: 'short' }) => new Date(iso).toLocaleDateString('es-AR', opts);
-  const fmtDay = (d) => new Date(d + 'T12:00:00Z').toLocaleDateString('es-AR', { timeZone: 'UTC', weekday: 'short', day: '2-digit', month: 'short' });
-  const fmtTime = (iso) => new Date(iso).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
+  const fmtDate = (iso, opts = { day: '2-digit', month: 'short' }) => new Date(iso).toLocaleDateString('es-PY', opts);
+  const fmtDay = (d) => new Date(d + 'T12:00:00Z').toLocaleDateString('es-PY', { timeZone: 'UTC', weekday: 'short', day: '2-digit', month: 'short' });
+  const fmtTime = (iso) => new Date(iso).toLocaleTimeString('es-PY', { hour: '2-digit', minute: '2-digit' });
   const ICON_EYE = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
   const ICON_DL = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg>';
 
@@ -148,7 +148,7 @@
         <td class="who"><strong>${escapeHtml(p.name)}${p.flags ? `<span class="flag" title="Tiene alertas clínicas">● ${p.flags}</span>` : ''}</strong><span>${escapeHtml(p.email)} · ${escapeHtml(p.phone)}</span>
           <span class="mini">${p.modality === 'presencial' ? 'Presencial' : 'Online'}${p.nextAppointment ? ` · turno ${fmtDay(p.nextAppointment.date)} ${p.nextAppointment.time}` : ''}</span></td>
         <td>${escapeHtml(p.goalLabel)}<br><span style="font-size:12px;color:var(--muted)">${DIET[p.diet] || ''}</span></td>
-        <td class="num">${p.pending ? '<span class="pend">Faltan medidas</span>' : p.kcal.toLocaleString('es-AR')}</td>
+        <td class="num">${p.pending ? '<span class="pend">Faltan medidas</span>' : p.kcal.toLocaleString('es-PY')}</td>
         <td>${statusSelect(p)}</td>
         <td><div class="acts">
           <button class="icon-btn" data-open="${p.code}" aria-label="Ver detalle de ${p.code}" title="Ver detalle">${ICON_EYE}</button>

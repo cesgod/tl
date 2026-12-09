@@ -34,6 +34,7 @@ async function loadBrand() {
     el.textContent = v;
     if (el.dataset.cfgHref === 'wa' && BRAND.whatsappNumber) el.href = `https://wa.me/${BRAND.whatsappNumber}`;
     if (el.dataset.cfgHref === 'mail') el.href = `mailto:${v}`;
+    if (el.dataset.cfgHref === 'ig') el.href = `https://instagram.com/${String(v).replace(/^@/, '')}`;
   });
   return BRAND;
 }

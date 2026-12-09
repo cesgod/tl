@@ -3,13 +3,13 @@
   "adminPassword": "TLadmin321",
   "brand": {
     "name": "Taís Löwe",
-    "license": "[MATRÍCULA]",
+    "license": "Reg. Prof. N.º 7022-LN",
     "title": "Lic. Taís Löwe · Nutricionista",
-    "whatsapp": "+54 9 11 0000-0000",
-    "email": "[CORREO]",
-    "instagram": "@[USUARIO]",
-    "address": "[DIRECCIÓN DEL CONSULTORIO]",
-    "city": "[CIUDAD]",
+    "whatsapp": "+595 993 276 795",
+    "email": "info@taislowe.com",
+    "instagram": "@taislowe",
+    "address": "Bv. Caballero e/ Hernandarias y Cap. Demattei",
     "hours": "Lunes a viernes · atención con turno"
-  }
+  },
+  "timezone": "America/Asuncion"
 }

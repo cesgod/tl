@@ -8,7 +8,7 @@
   const DOW = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
   const MODE_OPT = { ambas: 'Presencial y online', presencial: 'Solo presencial', online: 'Solo online' };
   const addDays = (d, n) => { const [y, m, dd] = d.split('-').map(Number); return new Date(Date.UTC(y, m - 1, dd + n)).toISOString().slice(0, 10); };
-  const longDay = (d) => { const s = new Date(d + 'T12:00:00Z').toLocaleDateString('es-AR', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' }); return s[0].toUpperCase() + s.slice(1); };
+  const longDay = (d) => { const s = new Date(d + 'T12:00:00Z').toLocaleDateString('es-PY', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' }); return s[0].toUpperCase() + s.slice(1); };
   const brandName = () => (BRAND && BRAND.name) || 'Taís Löwe';
 
   // ---------------------------------------------------------------- Carga
