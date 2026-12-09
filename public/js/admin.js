@@ -228,9 +228,14 @@
         ${pending ? '' : `<a class="btn btn-primary btn-sm" href="/api/admin/plans/${p.code}/download">Descargar plan</a>
         <a class="btn btn-ghost btn-sm" href="/api/admin/plans/${p.code}/download?inline=1" target="_blank" rel="noopener">Ver / imprimir</a>
         <a class="btn btn-ghost btn-sm" href="/api/admin/plans/${p.code}/shopping">Lista de compras</a>`}
+        <a class="btn btn-ghost btn-sm" href="/api/admin/plans/${p.code}/anamnesis?inline=1" target="_blank" rel="noopener">Ficha de anamnesis</a>
         ${waNum ? `<a class="btn btn-gold btn-sm" href="https://wa.me/${waNum}?text=${encodeURIComponent(waText)}" target="_blank" rel="noopener">WhatsApp</a>` : ''}
       </div>
       ${!pending && p.result.flags.length ? `<div class="d-sec d-flags"><h4>Alertas para revisar</h4><ul>${p.result.flags.map((f) => `<li>${escapeHtml(f)}</li>`).join('')}</ul></div>` : ''}
+      ${p.anamnesis && p.anamnesis.length ? `
+      <details class="d-sec d-eq d-anam"><summary><h4>Anamnesis</h4></summary>
+        ${p.anamnesis.map((s) => `<div class="an-sec"><b>${escapeHtml(s.title)}</b>${s.rows.map((r) => `<div class="kv"><span>${escapeHtml(r.label)}</span><span>${escapeHtml(r.value).replace(/\n/g, '<br>')}</span></div>`).join('')}</div>`).join('')}
+      </details>` : '<p class="hint">Este plan se creó antes de la ficha de anamnesis completa.</p>'}
       <div class="d-sec"><h4>Turnos y seguimiento</h4>
         ${p.appointments.length ? p.appointments.map((a) => `<div class="kv"><span>${a.id} · ${escapeHtml(a.typeLabel)}</span><span>${fmtDay(a.date)} ${a.time} · ${a.mode === 'online' ? 'Meet' : 'Presencial'} · <b class="ap-st st-${a.status}">${escapeHtml(a.statusLabel)}</b></span></div>`).join('') : '<p class="hint" style="margin:0 0 8px">Sin turnos asociados.</p>'}
         <button class="btn btn-ghost btn-sm" id="schedFollow" style="margin-top:10px">Agendar ${p.appointments.length ? 'seguimiento' : 'turno'}</button>

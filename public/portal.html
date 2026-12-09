@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tu plan personalizado · Taís Löwe</title>
 <meta name="description" content="Completá tus datos y Taís Löwe prepara tu plan alimentario personalizado.">
-<meta name="theme-color" content="#1F3D2E">
+<meta name="theme-color" content="#8A9668">
 <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/styles.css">
 <link rel="stylesheet" href="/css/portal.css">
 </head>
@@ -17,7 +17,7 @@
 
 <header class="p-top">
   <div class="wrap p-top-in">
-    <a href="/" class="logo h" aria-label="Volver al inicio"><span class="name">taís l<span class="o">ö</span>we</span><span class="desc">NUTRICIONISTA</span></a>
+    <a href="/" class="logo" aria-label="Volver al inicio"><svg class="iso" viewBox="0 0 212 238" aria-hidden="true"><path d="M26 7H116"/><path d="M71 7V196Q71 231 106 231H134"/><path d="M134 231C136 190 164 163 205 158C205 201 180 229 134 231Z"/><path d="M71 207C66 175 39 158 5 160C9 196 36 212 71 207Z"/></svg><span class="wm"><span class="name">Taís Löwe</span><span class="desc">Nutricionista</span></span></a>
     <a href="/" class="p-exit">← Volver al sitio</a>
   </div>
   <div class="p-progress" aria-hidden="true"><div id="progressBar"></div></div>
@@ -29,18 +29,19 @@
     <ol class="p-steps" id="stepList">
       <li data-i="0">Objetivo</li>
       <li data-i="1">Tus datos</li>
-      <li data-i="2">Movimiento</li>
-      <li data-i="3">Alimentación</li>
-      <li data-i="4">Salud</li>
-      <li data-i="5">Contacto</li>
+      <li data-i="2">Rutina</li>
+      <li data-i="3">Movimiento</li>
+      <li data-i="4">Alimentación</li>
+      <li data-i="5">Salud</li>
+      <li data-i="6">Contacto</li>
     </ol>
-    <p class="p-note">Tus respuestas se usan solo para preparar tu plan. Toma unos 5 minutos.</p>
+    <p class="p-note">Es la misma ficha que completamos en la primera consulta: así llegamos con todo listo. Toma unos 10 minutos y se guarda sola si la dejás a mitad de camino.</p>
   </aside>
 
   <form id="wizard" class="p-form" novalidate>
     <!-- 1 · OBJETIVO -->
     <section class="step" data-step="0">
-      <p class="step-k">Paso 1 de 6</p>
+      <p class="step-k">Paso 1 de 7</p>
       <h1>¿Qué querés <em class="serif gold">lograr?</em></h1>
       <p class="lead">Elegí el objetivo principal. Después lo afinamos juntas/os en la consulta.</p>
       <div class="cards-choice" id="goalCards"></div>
@@ -61,14 +62,15 @@
         </div>
       </div>
       <div class="field mt">
-        <label for="motivation">¿Por qué es importante para vos? <span class="opt">(opcional)</span></label>
+        <label for="motivation">¿Qué esperás lograr con este seguimiento? <span class="opt">(opcional)</span></label>
         <textarea class="input" id="motivation" name="motivation" rows="2" maxlength="400" placeholder="Ej.: tener más energía, sentirme cómoda/o, mejorar mis análisis…"></textarea>
       </div>
+      <div class="anam" data-anam-step="objetivo"></div>
     </section>
 
     <!-- 2 · DATOS -->
     <section class="step" data-step="1" hidden>
-      <p class="step-k">Paso 2 de 6</p>
+      <p class="step-k">Paso 2 de 7</p>
       <h1>Contame <em class="serif gold">sobre vos.</em></h1>
       <p class="lead">Con estos datos calculo tu metabolismo y tus requerimientos.</p>
       <div class="field">
@@ -102,14 +104,33 @@
         <div class="unit-input narrow"><input class="input" id="waist" name="waist" type="number" inputmode="decimal" min="40" max="200" step="0.5"><span>cm</span></div>
         <span class="hint">Medido a la altura del ombligo, al final de una exhalación. Mejora la precisión del cálculo.</span>
       </div>
+      <div class="anam" data-anam-step="datos"></div>
       <div class="body-figure" aria-hidden="true">
-        <svg viewBox="0 0 120 200" id="figure"><path d="M60 14a12 12 0 1 1 0 24a12 12 0 1 1 0-24z" fill="#1F3D2E"/><path id="torso" d="M40 44h40c6 0 10 4 10 10l-4 56h-52l-4-56c0-6 4-10 10-10z" fill="#7A9477"/><path d="M38 110h44l-4 80h-12l-6-60-6 60h-12z" fill="#1F3D2E"/><line x1="30" y1="86" x2="90" y2="86" stroke="#C9A24B" stroke-dasharray="3 3"/></svg>
+        <svg viewBox="0 0 120 200" id="figure"><path d="M60 14a12 12 0 1 1 0 24a12 12 0 1 1 0-24z" fill="#55613E"/><path id="torso" d="M40 44h40c6 0 10 4 10 10l-4 56h-52l-4-56c0-6 4-10 10-10z" fill="#8A9668"/><path d="M38 110h44l-4 80h-12l-6-60-6 60h-12z" fill="#55613E"/><line x1="30" y1="86" x2="90" y2="86" stroke="#C4A04A" stroke-dasharray="3 3"/></svg>
       </div>
     </section>
 
-    <!-- 3 · MOVIMIENTO -->
+    <!-- 3 · RUTINA -->
     <section class="step" data-step="2" hidden>
-      <p class="step-k">Paso 3 de 6</p>
+      <p class="step-k">Paso 3 de 7</p>
+      <h1>Tu <em class="serif gold">día a día.</em></h1>
+      <p class="lead">Horarios, descanso y emociones también cuentan: con esto ubico tus comidas donde mejor te quedan.</p>
+      <div class="grid-2">
+        <div class="field">
+          <label for="sleep">Horas de sueño por noche: <output id="sleepOut">7</output> h</label>
+          <input type="range" id="sleep" name="sleep" min="4" max="10" step="0.5" value="7">
+        </div>
+        <div class="field">
+          <label for="stress">Nivel de estrés actual: <output id="stressOut">5</output> / 10</label>
+          <input type="range" id="stress" name="stress" min="0" max="10" step="1" value="5">
+        </div>
+      </div>
+      <div class="anam" data-anam-step="rutina"></div>
+    </section>
+
+    <!-- 4 · MOVIMIENTO -->
+    <section class="step" data-step="3" hidden>
+      <p class="step-k">Paso 4 de 7</p>
       <h1>¿Cómo te <em class="serif gold">movés?</em></h1>
       <p class="lead">Tu movimiento diario y tus entrenamientos definen cuánta energía necesitás.</p>
 
@@ -133,21 +154,11 @@
         </div>
       </div>
 
-      <div class="grid-2 mt">
-        <div class="field">
-          <label for="sleep">Horas de sueño: <output id="sleepOut">7</output> h</label>
-          <input type="range" id="sleep" name="sleep" min="4" max="10" step="0.5" value="7">
-        </div>
-        <div class="field">
-          <label for="stress">Nivel de estrés: <output id="stressOut">Moderado</output></label>
-          <input type="range" id="stress" name="stress" min="1" max="5" step="1" value="3">
-        </div>
-      </div>
     </section>
 
-    <!-- 4 · ALIMENTACIÓN -->
-    <section class="step" data-step="3" hidden>
-      <p class="step-k">Paso 4 de 6</p>
+    <!-- 5 · ALIMENTACIÓN -->
+    <section class="step" data-step="4" hidden>
+      <p class="step-k">Paso 5 de 7</p>
       <h1>Tus <em class="serif gold">preferencias.</em></h1>
       <p class="lead">El mejor plan es el que disfrutás. Contame cómo comés.</p>
 
@@ -193,27 +204,28 @@
         <span class="hint">Van a aparecer más seguido.</span>
         <div id="favGroups" class="food-groups fav"></div>
       </div>
+      <div class="anam" data-anam-step="alimentacion"></div>
     </section>
 
-    <!-- 5 · SALUD -->
-    <section class="step" data-step="4" hidden>
-      <p class="step-k">Paso 5 de 6</p>
+    <!-- 6 · SALUD -->
+    <section class="step" data-step="5" hidden>
+      <p class="step-k">Paso 6 de 7</p>
       <h1>Tu <em class="serif gold">salud.</em></h1>
       <p class="lead">Esta información me permite cuidarte. Si alguna aplica, la revisamos en detalle en la consulta.</p>
       <div class="field">
-        <span class="label">¿Tenés alguna de estas condiciones?</span>
+        <span class="label">¿Tenés alguna afección o diagnóstico?</span>
         <div class="chips" id="condChips"></div>
         <div class="other-field" id="conditionsOtherWrap" hidden>
           <input class="input" id="conditionsOther" maxlength="200" placeholder="¿Cuál? Ej.: migrañas, anemia, gastritis…" aria-label="Otra condición de salud">
         </div>
       </div>
-      <div class="field mt"><label for="medication">Medicación actual <span class="opt">(opcional)</span></label><input class="input" id="medication" name="medication" maxlength="300"></div>
-      <div class="field mt"><label for="notes">Algo más que quieras contarme <span class="opt">(opcional)</span></label><textarea class="input" id="notes" name="notes" rows="3" maxlength="600" placeholder="Horarios, cirugías, análisis recientes, digestión…"></textarea></div>
+      <div class="anam" data-anam-step="salud"></div>
+      <div class="field mt"><label for="notes">Algo más que quieras contarme <span class="opt">(opcional)</span></label><textarea class="input" id="notes" name="notes" rows="3" maxlength="600" placeholder="Análisis recientes, algo que te preocupe, lo que quieras sumar…"></textarea></div>
     </section>
 
-    <!-- 6 · CONTACTO -->
-    <section class="step" data-step="5" hidden>
-      <p class="step-k">Paso 6 de 6</p>
+    <!-- 7 · CONTACTO -->
+    <section class="step" data-step="6" hidden>
+      <p class="step-k">Paso 7 de 7</p>
       <h1>¿Cómo te <em class="serif gold">contacto?</em></h1>
       <p class="lead">Tu plan queda guardado con un código. Te lo entrego y explico en la consulta.</p>
       <div class="field"><label for="name">Nombre y apellido</label><input class="input" id="name" name="name" autocomplete="name" maxlength="80" required></div>
@@ -221,6 +233,7 @@
         <div class="field"><label for="email">Email</label><input class="input" id="email" name="email" type="email" autocomplete="email" maxlength="120" required></div>
         <div class="field"><label for="phone">WhatsApp</label><input class="input" id="phone" name="phone" type="tel" autocomplete="tel" maxlength="40" required></div>
       </div>
+      <div class="anam" data-anam-step="contacto"></div>
       <label class="consent mt"><input type="checkbox" id="consent"> <span>Acepto que Taís Löwe use estos datos para preparar mi plan y contactarme. Entiendo que el plan es orientativo y se valida en consulta profesional.</span></label>
     </section>
 
@@ -232,7 +245,7 @@
 
   <!-- PROCESANDO -->
   <section class="processing" id="processing" hidden aria-live="polite">
-    <div class="proc-ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="#E8D5A3" stroke-width="4"/><circle id="procArc" cx="60" cy="60" r="52" fill="none" stroke="#C9A24B" stroke-width="4" stroke-linecap="round" stroke-dasharray="327" stroke-dashoffset="327" transform="rotate(-90 60 60)"/></svg><span class="mono-t">tl</span></div>
+    <div class="proc-ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="#EAD9A6" stroke-width="4"/><circle id="procArc" cx="60" cy="60" r="52" fill="none" stroke="#C4A04A" stroke-width="4" stroke-linecap="round" stroke-dasharray="327" stroke-dashoffset="327" transform="rotate(-90 60 60)"/></svg><span class="mono-t"><svg class="iso" viewBox="0 0 212 238" aria-hidden="true"><path d="M26 7H116"/><path d="M71 7V196Q71 231 106 231H134"/><path d="M134 231C136 190 164 163 205 158C205 201 180 229 134 231Z"/><path d="M71 207C66 175 39 158 5 160C9 196 36 212 71 207Z"/></svg></span></div>
     <h2>Preparando tu plan…</h2>
     <ul class="proc-list" id="procList"></ul>
   </section>
@@ -281,6 +294,7 @@
 
 <div class="toast" id="toast" role="status"></div>
 <script src="/js/common.js"></script>
+<script src="/js/anamnesis-form.js"></script>
 <script src="/js/portal.js"></script>
 </body>
 </html>

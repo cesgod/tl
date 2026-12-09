@@ -26,7 +26,6 @@
     moderado: 'Un equilibrio entre resultados y sostenibilidad.',
     intenso: 'Resultados más rápidos con mayor exigencia.',
   };
-  const STRESS = ['', 'Muy bajo', 'Bajo', 'Moderado', 'Alto', 'Muy alto'];
   const ROLE_GROUP = { protein: 'Proteínas', bprotein: 'Lácteos', carb: 'Cereales y tubérculos', bcarb: 'Panificados', fat: 'Grasas', veg: 'Verduras', fruit: 'Frutas' };
 
   try {
@@ -35,6 +34,10 @@
     toast('No pudimos cargar el formulario. Recargá la página.');
     return;
   }
+
+  // ---------- Anamnesis (preguntas definidas en el servidor)
+  const STEP_KEYS = ['objetivo', 'datos', 'rutina', 'movimiento', 'alimentacion', 'salud', 'contacto'];
+  AnamForm.render(OPT.anamnesis || []);
 
   // ---------- Render de opciones
   $('#goalCards').innerHTML = OPT.goals.map((g, i) => `
@@ -178,7 +181,7 @@
   // ---------- Sliders
   const sleep = $('#sleep');
   const stress = $('#stress');
-  const syncSliders = () => { $('#sleepOut').textContent = String(sleep.value).replace('.', ','); $('#stressOut').textContent = STRESS[stress.value]; };
+  const syncSliders = () => { $('#sleepOut').textContent = String(sleep.value).replace('.', ','); $('#stressOut').textContent = stress.value; };
   sleep.addEventListener('input', syncSliders);
   stress.addEventListener('input', syncSliders);
 
@@ -192,10 +195,15 @@
   $('#weight').addEventListener('input', updateFigure);
   $('#height').addEventListener('input', updateFigure);
 
+  // Los campos de texto también guardan el borrador mientras se escribe
+  let draftTimer;
+  form.addEventListener('input', () => { clearTimeout(draftTimer); draftTimer = setTimeout(saveDraft, 600); });
+
   // ---------- Recolección de datos
   const val = (sel) => { const el = form.querySelector(sel); return el ? el.value : ''; };
   const checked = (name) => $$(`input[name=${name}]:checked`).map((i) => i.value);
   function collect() {
+    const anam = AnamForm.collect();
     return {
       consent: $('#consent').checked,
       personal: {
@@ -209,6 +217,7 @@
         trainings: $$('.train-row').map((r) => Object.fromEntries($$('[data-k]', r).map((s) => [s.dataset.k, s.value]))),
         trainTime: checked('trainTime')[0] || null, sleep: sleep.value, stress: stress.value,
       },
+      anamnesis: anam,
       food: {
         diet: checked('diet')[0], allergies: checked('allergies'),
         allergiesOther: $('input[name=allergyOtherToggle]').checked ? val('#allergiesOther') : '',
@@ -218,7 +227,7 @@
       health: {
         conditions: checked('conditions'),
         conditionsOther: $('input[name=condOtherToggle]').checked ? val('#conditionsOther') : '',
-        medication: val('#medication'), notes: val('#notes'),
+        medication: AnamForm.medsText(anam), notes: val('#notes'),
       },
     };
   }
@@ -245,7 +254,8 @@
     customDislikes = (d.food.dislikesText || '').split(',').map((x) => x.trim()).filter(Boolean); renderCustom(); setChecks('dislikes', d.food.dislikes); setChecks('favorites', d.food.favorites);
     setRadio('meals', d.food.meals); setRadio('cooking', d.food.cooking);
     setChecks('conditions', d.health.conditions);
-    if (d.health.conditionsOther) { setRadio('condOtherToggle', 'otra'); setVal('#conditionsOther', d.health.conditionsOther); } setVal('#medication', d.health.medication); setVal('#notes', d.health.notes);
+    if (d.health.conditionsOther) { setRadio('condOtherToggle', 'otra'); setVal('#conditionsOther', d.health.conditionsOther); } setVal('#notes', d.health.notes);
+    AnamForm.restore(d.anamnesis);
     $$('input[name=dislikes]:checked').forEach((i) => { const f = form.querySelector(`input[name=favorites][value="${i.value}"]`); if (f) f.closest('.chip').classList.add('disabled'); });
     $$('input[name=favorites]:checked').forEach((i) => { const f = form.querySelector(`input[name=dislikes][value="${i.value}"]`); if (f) f.closest('.chip').classList.add('disabled'); });
     $('#paceHint').textContent = PACE_HINT[d.goal.pace] || PACE_HINT.moderado;
@@ -256,8 +266,9 @@
   // ---------- Validación por paso
   function markInvalid(el, msg) {
     el.classList.add('invalid');
-    el.addEventListener('input', () => el.classList.remove('invalid'), { once: true });
-    el.focus();
+    ['input', 'change'].forEach((ev) => el.addEventListener(ev, () => el.classList.remove('invalid'), { once: true }));
+    el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    if (el.focus) el.focus({ preventScroll: true });
     toast(msg);
     return false;
   }
@@ -276,7 +287,9 @@
       const tw = $('#targetWeight');
       if (tw.value && !(+tw.value >= 30 && +tw.value <= 300)) return markInvalid(tw, 'El peso objetivo debe estar entre 30 y 300 kg');
     }
-    if (i === 5) {
+    const bad = AnamForm.validate(STEP_KEYS[i]);
+    if (bad) return markInvalid(bad.el, bad.msg);
+    if (i === 6) {
       const n = $('#name'), e = $('#email'), p = $('#phone');
       if (n.value.trim().length < 2) return markInvalid(n, 'Ingresá tu nombre');
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e.value.trim())) return markInvalid(e, 'Revisá tu email');
@@ -317,7 +330,7 @@
   });
 
   // ---------- Envío
-  const PROC = ['Calculando tu metabolismo basal', 'Analizando tu movimiento y entrenamientos', 'Ajustando calorías a tu objetivo', 'Distribuyendo proteínas, hidratos y grasas', 'Armando 7 días de comidas con tus preferencias', 'Preparando tu lista de compras'];
+  const PROC = ['Leyendo tu ficha y tu rutina', 'Calculando tu metabolismo basal', 'Analizando tu movimiento y entrenamientos', 'Ajustando calorías a tu objetivo', 'Distribuyendo proteínas, hidratos y grasas', 'Armando 7 días de comidas con tus preferencias', 'Preparando tu lista de compras'];
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
   async function submit() {

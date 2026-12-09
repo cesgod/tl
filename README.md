@@ -49,6 +49,10 @@ npm start
 
 Los datos se guardan en `data/plans.json`. Hacé copias de seguridad de ese archivo.
 
+## Ficha de anamnesis
+
+El portal incluye la anamnesis completa de consulta (registro nutricional, historial de peso, rutina a diario, organización y preferencias, recordatorio de 24 h, histórico de salud). Todas las preguntas están definidas en `lib/anamnesis.js`: agregar, quitar o editar una pregunta ahí la actualiza en el portal, la validación del servidor, el panel y la ficha imprimible (botón **Ficha de anamnesis** en cada plan). Las respuestas también ajustan el plan: horarios sugeridos de comidas según la hora de levantarse y acostarse, consejos (hambre emocional, comer afuera, viandas sin heladera, síntomas digestivos…) y alertas para revisar en consulta.
+
 ## Turnos, Meet y pagos
 
 - **Reserva online (`/turnos`)**: la persona elige tipo de consulta, modalidad (presencial u online por Google Meet), día y horario libre, y deja su WhatsApp. El turno queda *Pendiente de confirmar*. Si viene del portal, el turno se asocia a su plan.

@@ -13,9 +13,10 @@ const path = require('path');
 const crypto = require('crypto');
 const engine = require('./lib/engine');
 const { DISLIKE_OPTIONS } = require('./lib/foods');
-const { planDocument, shoppingDocument } = require('./lib/render');
+const { planDocument, shoppingDocument, anamnesisDocument } = require('./lib/render');
 const schedule = require('./lib/schedule');
 const { shoppingWithEquivalents, exchanges } = require('./lib/shopping');
+const anamnesis = require('./lib/anamnesis');
 
 const ROOT = __dirname;
 const PUBLIC = path.join(ROOT, 'public');
@@ -295,6 +296,7 @@ async function api(req, res, url) {
       allergens: map(L.ALLERGENS),
       diets: map(L.DIETS),
       foods: DISLIKE_OPTIONS,
+      anamnesis: anamnesis.schema(),
     });
   }
 
@@ -489,11 +491,19 @@ async function api(req, res, url) {
       });
     }
 
-    const one = p.match(/^\/api\/admin\/plans\/(TL-\d{4,})(\/download|\/shopping)?$/);
+    const one = p.match(/^\/api\/admin\/plans\/(TL-\d{4,})(\/download|\/shopping|\/anamnesis)?$/);
     if (one) {
       const plan = findPlan(one[1]);
       if (!plan) return send(res, 404, { error: 'Plan no encontrado' });
 
+      if (one[2] === '/anamnesis' && m === 'GET') {
+        const safe = plan.input.personal.name.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w]+/g, '-').replace(/^-|-$/g, '').toLowerCase();
+        const inline = url.searchParams.get('inline') === '1';
+        return send(res, 200, anamnesisDocument(plan, config.brand), {
+          'Content-Type': 'text/html; charset=utf-8',
+          'Content-Disposition': `${inline ? 'inline' : 'attachment'}; filename="anamnesis-${plan.code}-${safe}.html"`,
+        });
+      }
       if (one[2] && m === 'GET') {
         if (!plan.result) return send(res, 409, 'Este plan todavía no tiene medidas: cargalas en el panel para generarlo.');
         const isShop = one[2] === '/shopping';
@@ -509,7 +519,7 @@ async function api(req, res, url) {
         const { token, ...rest } = plan;
         const equivalents = plan.result ? { shopping: shoppingWithEquivalents(plan.result), exchanges: exchanges(plan.input) } : null;
         const appointments = db.appointments.filter((a) => a.planCode === plan.code).map(apptView);
-        return send(res, 200, { ...rest, summary: summary(plan), equivalents, appointments });
+        return send(res, 200, { ...rest, summary: summary(plan), equivalents, appointments, anamnesis: anamnesis.describe(plan.input.anamnesis) });
       }
       if (m === 'PATCH') {
         const body = await readBody(req);
