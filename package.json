@@ -5,9 +5,13 @@
   "description": "Landing, portal de planes alimentarios y panel de administración para Taís Löwe · Nutricionista",
   "main": "server.js",
   "scripts": {
+    "build": "echo \"Nada que compilar\"",
     "start": "node server.js"
   },
   "engines": {
     "node": ">=18"
+  },
+  "dependencies": {
+    "mysql2": "^3.26.6"
   }
 }

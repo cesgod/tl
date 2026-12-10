@@ -1,10 +1,12 @@
-// Servidor sin dependencias: landing, portal de planes y panel de administración.
+// Servidor: landing, portal de planes y panel de administración.
 // Uso: node server.js
 // Variables de entorno opcionales:
 //   PORT            puerto (default: config.json o 3000)
 //   ADMIN_PASSWORD  contraseña del panel (tiene prioridad sobre config.json)
-//   DATA_DIR        carpeta donde se guarda plans.json (usar un disco persistente en producción)
+//   DB_HOST, DB_PORT, DB_NAME, DB_USER, DB_PASSWORD  si están, los datos se guardan en MySQL
+//   DATA_DIR        sin MySQL: carpeta donde se guarda plans.json (usar un disco persistente en producción)
 //   TRUST_PROXY=1   cuando corre detrás de un proxy/hosting (Render, Railway, Nginx): usa la IP real y cookies seguras
+//   TRUST_PROXY=cloudflare  igual, pero toma la IP que informa Cloudflare (hosting Node.js de GoDaddy)
 //   NODE_ENV=production  bloquea el panel si la contraseña sigue siendo la de ejemplo
 
 const http = require('http');
@@ -17,11 +19,11 @@ const { planDocument, shoppingDocument, anamnesisDocument } = require('./lib/ren
 const schedule = require('./lib/schedule');
 const { shoppingWithEquivalents, exchanges } = require('./lib/shopping');
 const anamnesis = require('./lib/anamnesis');
+const { createStore } = require('./lib/store');
 
 const ROOT = __dirname;
 const PUBLIC = path.join(ROOT, 'public');
 const DATA_DIR = path.resolve(process.env.DATA_DIR || path.join(ROOT, 'data'));
-const DB_FILE = path.join(DATA_DIR, 'plans.json');
 const CONFIG_FILE = path.join(ROOT, 'config.json');
 
 const config = JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf8'));
@@ -31,28 +33,26 @@ const ENV_PASSWORD = String(process.env.ADMIN_PASSWORD || '').trim();
 const ADMIN_PASSWORD = ENV_PASSWORD || String(config.adminPassword || '').trim();
 const PASSWORD_SOURCE = ENV_PASSWORD ? 'env' : 'config';
 const PLACEHOLDER_PASSWORD = 'cambiar-esta-clave';
-const IS_PROD = process.env.NODE_ENV === 'production';
-const TRUST_PROXY = process.env.TRUST_PROXY === '1' || process.env.TRUST_PROXY === 'true';
+// Algunos hostings no dejan definir NODE_ENV: si hay base MySQL también se considera producción
+const IS_PROD = process.env.NODE_ENV === 'production' || Boolean(process.env.DB_HOST);
+const CLOUDFLARE = process.env.TRUST_PROXY === 'cloudflare';
+const TRUST_PROXY = CLOUDFLARE || process.env.TRUST_PROXY === '1' || process.env.TRUST_PROXY === 'true';
 // En producción no se permite entrar con la contraseña de ejemplo
 const ADMIN_ENABLED = Boolean(ADMIN_PASSWORD) && !(IS_PROD && ADMIN_PASSWORD === PLACEHOLDER_PASSWORD);
 
 // ---------------------------------------------------------------- Almacenamiento
-fs.mkdirSync(DATA_DIR, { recursive: true });
-let db = { seq: 0, plans: [] };
-if (fs.existsSync(DB_FILE)) db = JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
-// Agenda (se agrega a bases creadas con versiones anteriores)
-db.appointments = db.appointments || [];
-db.apptSeq = db.apptSeq || 0;
-db.settings = { ...schedule.defaultSettings(config.timezone), ...(db.settings || {}) };
-db.settings.timezone = config.timezone || db.settings.timezone;
-// Mercado Pago no opera en Paraguay: se quita también de configuraciones ya guardadas
-db.settings.payments = db.settings.payments.filter((x) => x.id !== 'mercadopago');
-
-function save() {
-  const tmp = DB_FILE + '.tmp';
-  fs.writeFileSync(tmp, JSON.stringify(db, null, 2));
-  fs.renameSync(tmp, DB_FILE);
+// Completa lo que falte (bases creadas con versiones anteriores)
+function normalize(d) {
+  const settings = { ...schedule.defaultSettings(config.timezone), ...(d.settings || {}) };
+  settings.timezone = config.timezone || settings.timezone;
+  // Mercado Pago no opera en Paraguay: se quita también de configuraciones ya guardadas
+  settings.payments = settings.payments.filter((x) => x.id !== 'mercadopago');
+  return { ...d, seq: d.seq || 0, plans: d.plans || [], appointments: d.appointments || [], apptSeq: d.apptSeq || 0, settings };
 }
+const store = createStore({ dataDir: DATA_DIR, normalize });
+// Los asigna store.run() en cada pedido, que se atienden de a uno
+let db = null;
+let save = null;
 const findPlan = (code) => db.plans.find((p) => p.code === code);
 const findAppt = (id) => db.appointments.find((a) => a.id === id);
 function tokenEq(given, expected) {
@@ -86,6 +86,9 @@ function isAdmin(req) {
 
 function clientIp(req) {
   if (TRUST_PROXY) {
+    // Cloudflare siempre reescribe esta cabecera: el visitante no puede falsificarla
+    const cf = CLOUDFLARE && String(req.headers['cf-connecting-ip'] || '').trim();
+    if (cf) return cf;
     const fwd = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
     if (fwd) return fwd;
   }
@@ -130,7 +133,12 @@ function send(res, status, body, headers = {}) {
   res.end(isObj ? JSON.stringify(body) : body);
 }
 
+// Se lee una sola vez y antes de tomar la base, para que una conexión lenta no frene a las demás
 function readBody(req) {
+  if (!req.bodyPromise) req.bodyPromise = parseBody(req);
+  return req.bodyPromise;
+}
+function parseBody(req) {
   return new Promise((resolve, reject) => {
     let size = 0;
     const chunks = [];
@@ -284,7 +292,8 @@ async function api(req, res, url) {
   if (m === 'GET' && p === '/api/config') return send(res, 200, publicConfig());
   // Diagnóstico sin datos sensibles: de dónde sale la contraseña y si el panel está activo
   if (m === 'GET' && p === '/api/health') {
-    return send(res, 200, { ok: true, admin: ADMIN_ENABLED ? 'enabled' : 'disabled', passwordSource: PASSWORD_SOURCE, production: IS_PROD });
+    const storageOk = await store.ping().then(() => true, () => false);
+    return send(res, 200, { ok: true, storage: store.kind, storageOk, storageTls: store.tls, admin: ADMIN_ENABLED ? 'enabled' : 'disabled', passwordSource: PASSWORD_SOURCE, production: IS_PROD });
   }
 
   if (m === 'GET' && p === '/api/options') {
@@ -315,7 +324,7 @@ async function api(req, res, url) {
     const seed = crypto.randomInt(1, 2 ** 31);
     const result = engine.generate(data, seed);
     db.plans.push({ code, token, seed, createdAt: now, updatedAt: now, status: 'nuevo', input: data, result, notes: '' });
-    save();
+    await save();
     // Solo se devuelve el código: el plan queda reservado para la consulta.
     return send(res, 201, { code, token, name: data.personal.name.split(' ')[0], pending: !result, modality: data.personal.modality });
   }
@@ -345,7 +354,7 @@ async function api(req, res, url) {
       if (linked.status === 'nuevo') linked.status = 'contacto_solicitado';
       linked.updatedAt = appt.createdAt;
     }
-    save();
+    await save();
     return send(res, 201, {
       id: appt.id,
       token: appt.token,
@@ -385,7 +394,7 @@ async function api(req, res, url) {
     };
     if (plan.status === 'nuevo') plan.status = 'contacto_solicitado';
     plan.updatedAt = new Date().toISOString();
-    save();
+    await save();
     return send(res, 200, { ok: true });
   }
 
@@ -434,7 +443,7 @@ async function api(req, res, url) {
       const status = schedule.STATUSES[body.status] ? body.status : 'confirmado';
       const appt = createAppointment(a, { source: 'admin', status, planCode: plan ? plan.code : null, meetLink: typeof body.meetLink === 'string' ? body.meetLink.trim().slice(0, 200) : '' });
       if (plan && plan.status === 'nuevo') { plan.status = 'en_seguimiento'; plan.updatedAt = appt.createdAt; }
-      save();
+      await save();
       return send(res, 201, { appointment: apptView(appt) });
     }
     const apptMatch = p.match(/^\/api\/admin\/appointments\/(T-\d{4,})(\/ics)?$/);
@@ -464,12 +473,12 @@ async function api(req, res, url) {
           appt.time = time;
         }
         appt.updatedAt = new Date().toISOString();
-        save();
+        await save();
         return send(res, 200, { appointment: apptView(appt) });
       }
       if (m === 'DELETE') {
         db.appointments = db.appointments.filter((x) => x.id !== appt.id);
-        save();
+        await save();
         return send(res, 200, { ok: true });
       }
     }
@@ -480,7 +489,7 @@ async function api(req, res, url) {
       if (m === 'PUT') {
         const body = await readBody(req);
         db.settings = schedule.sanitizeSettings(body, db.settings);
-        save();
+        await save();
         return send(res, 200, { settings: db.settings });
       }
     }
@@ -547,13 +556,13 @@ async function api(req, res, url) {
           plan.result = engine.generate(plan.input, plan.seed);
         }
         plan.updatedAt = new Date().toISOString();
-        save();
+        await save();
         return send(res, 200, { ok: true, summary: summary(plan) });
       }
       if (m === 'DELETE') {
         db.plans = db.plans.filter((x) => x.code !== plan.code);
         db.appointments.forEach((a) => { if (a.planCode === plan.code) a.planCode = null; });
-        save();
+        await save();
         return send(res, 200, { ok: true });
       }
     }
@@ -562,28 +571,60 @@ async function api(req, res, url) {
   return send(res, 404, { error: 'No encontrado' });
 }
 
+// Rutas que no usan la base
+const NO_DB = new Set(['/api/config', '/api/health', '/api/options', '/api/admin/login', '/api/admin/logout', '/api/admin/session']);
+async function handleApi(req, res, url) {
+  const p = url.pathname;
+  const writes = req.method !== 'GET' && req.method !== 'HEAD';
+  if (writes) await readBody(req);
+  if (NO_DB.has(p) || (p.startsWith('/api/admin/') && !isAdmin(req))) return api(req, res, url);
+  return store.run(writes, (data, commit) => {
+    db = data;
+    save = commit;
+    return api(req, res, url);
+  });
+}
+
 // ---------------------------------------------------------------- Servidor
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
+  // Cabeceras de seguridad para todas las respuestas
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  if (IS_PROD && isHttps(req)) res.setHeader('Strict-Transport-Security', 'max-age=31536000');
   try {
-    if (url.pathname.startsWith('/api/')) return await api(req, res, url);
+    if (url.pathname.startsWith('/api/')) return await handleApi(req, res, url);
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'Método no permitido');
     return serveStatic(req, res, url.pathname);
   } catch (e) {
     if (e.message === 'bad_json' || e.message === 'too_large') return send(res, 400, { error: 'Solicitud inválida' });
     console.error(e);
+    if (res.headersSent) return res.end();
     return send(res, 500, { error: 'Error interno' });
   }
 });
 
-server.listen(PORT, () => {
-  console.log(`Taís Löwe · servidor en http://localhost:${PORT}`);
-  console.log(`  Landing: /   Portal: /portal   Admin: /admin`);
-  console.log(`  Datos en: ${DB_FILE}`);
-  console.log(`  Contraseña del panel tomada de: ${PASSWORD_SOURCE === 'env' ? 'variable ADMIN_PASSWORD' : 'config.json'}`);
-  if (!ADMIN_ENABLED) console.log('  ⚠ Panel deshabilitado: definí ADMIN_PASSWORD (en producción no se acepta la contraseña de ejemplo)');
-  else if (ADMIN_PASSWORD === PLACEHOLDER_PASSWORD) console.log('  ⚠ Cambiá la contraseña de admin en config.json o con ADMIN_PASSWORD');
-});
+// No se atiende a nadie hasta que la base esté lista
+async function start() {
+  for (let attempt = 1; ; attempt++) {
+    try { await store.init(); break; } catch (e) {
+      console.error(`No se pudo preparar la base (intento ${attempt}): ${e.message}`);
+      if (attempt >= 5) process.exit(1);
+      await new Promise((r) => setTimeout(r, attempt * 1000));
+    }
+  }
+  server.listen(PORT, () => {
+    console.log(`Taís Löwe · servidor en http://localhost:${PORT}`);
+    console.log(`  Landing: /   Portal: /portal   Admin: /admin`);
+    console.log(`  Datos en: ${store.location}`);
+    console.log(`  Contraseña del panel tomada de: ${PASSWORD_SOURCE === 'env' ? 'variable ADMIN_PASSWORD' : 'config.json'}`);
+    if (!ADMIN_ENABLED) console.log('  ⚠ Panel deshabilitado: definí ADMIN_PASSWORD (en producción no se acepta la contraseña de ejemplo)');
+    else if (ADMIN_PASSWORD === PLACEHOLDER_PASSWORD) console.log('  ⚠ Cambiá la contraseña de admin en config.json o con ADMIN_PASSWORD');
+  });
+}
+start();
 
 // Cierre ordenado (los hostings envían SIGTERM al redeployar)
-for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => server.close(() => process.exit(0)));
+for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => server.close(() => store.close().finally(() => process.exit(0))));

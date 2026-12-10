@@ -4,7 +4,7 @@ Landing page, portal de planes alimentarios y panel de administración, con la i
 
 ## Cómo correrlo
 
-Requiere Node.js 18 o superior. No usa dependencias externas.
+Requiere Node.js 18 o superior. En tu PC no hace falta instalar nada: los datos se guardan en `data/plans.json`. La única dependencia (`mysql2`) se usa solo cuando el hosting ofrece MySQL.
 
 ```bash
 npm start
@@ -92,18 +92,30 @@ docker run -d -p 3000:3000 -v tais-data:/data -e ADMIN_PASSWORD=una-clave-segura
 
 En un VPS, poné delante [Caddy](https://caddyserver.com) para tener HTTPS automático con tu dominio.
 
+### Opción C — GoDaddy (Node.js Apps, incluido en Web Hosting)
+
+Los datos se guardan en el MySQL administrado de GoDaddy, porque no hay garantía de que el disco de la app se conserve entre publicaciones. Las tablas se crean solas al arrancar.
+
+1. En el panel del hosting: **Node.js Apps → Add App** y subí un .zip con `package.json`, `package-lock.json`, `server.js`, `config.json`, `lib/` y `public/`. No incluyas `data/`, `.env` ni `node_modules/`.
+2. Cargá las variables `ADMIN_PASSWORD` (una clave nueva) y `TRUST_PROXY=cloudflare`. GoDaddy pone las `DB_*` y no deja definir `NODE_ENV`.
+3. Abrí `/api/health` en la vista previa: tiene que decir `"storage":"mysql"` y `"storageOk":true`. Si dice `"file"`, no publiques: los planes podrían perderse.
+4. Conectá el dominio y publicá.
+
+La vista previa y el sitio publicado **usan la misma base**: lo que cargues o borres en una aparece en el otro.
+
 ### Variables de entorno
 
 | Variable | Para qué sirve |
 |---|---|
 | `ADMIN_PASSWORD` | Contraseña del panel. En producción es obligatoria: no se acepta la de ejemplo. |
-| `DATA_DIR` | Carpeta donde se guarda `plans.json`. Apuntala a un disco persistente. |
-| `TRUST_PROXY=1` | Necesaria detrás de un hosting o proxy: toma la IP real del visitante y marca la cookie como segura. |
+| `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` | Si están, los datos se guardan en MySQL. |
+| `DATA_DIR` | Sin MySQL: carpeta donde se guarda `plans.json`. Apuntala a un disco persistente. |
+| `TRUST_PROXY=1` | Necesaria detrás de un hosting o proxy: toma la IP real del visitante y marca la cookie como segura. Detrás de Cloudflare (GoDaddy) usá `TRUST_PROXY=cloudflare`. |
 | `NODE_ENV=production` | Activa los controles de producción. |
 | `PORT` | Puerto (los hostings lo definen solos). |
 
 ## Antes de lanzar oficialmente
 
 - Completar los datos de `brand` en `config.json` (WhatsApp, email, Instagram, dirección, matrícula).
-- Usar un disco persistente y hacer copias de `plans.json`, porque contiene datos personales y de salud.
+- Usar MySQL o un disco persistente, y hacer copias de seguridad periódicas: son datos personales y de salud.
 - Los valores nutricionales son aproximados y el plan es orientativo. Taís lo revisa antes de entregarlo.
